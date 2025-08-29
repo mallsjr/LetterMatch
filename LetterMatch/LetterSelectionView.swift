@@ -1,0 +1,45 @@
+//
+//  LetterSectionView.swift
+//  LetterMatch
+//
+//  Created by Michael Alls Jr on 8/27/25.
+//
+
+import SwiftUI
+
+struct LetterSelectionView: View {
+    
+    let onSelect: (String) -> Void
+    
+    var body: some View {
+
+        // All 26 uppercase letters
+        let letters = (65...90).map { String(UnicodeScalar($0)!) }
+        
+        // Grid layout: 4 columns
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 20), count: 4)
+        
+        VStack {
+            Text("Choose a letter to practice")
+                .font(.largeTitle)
+                .padding()
+            
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(letters, id: \.self) { letter in
+                        LetterCard(letter: letter) {
+                            onSelect(letter)
+                        }
+                    }
+                }
+                .padding()
+            }
+        }
+    }
+}
+
+#Preview {
+    LetterSelectionView {_ in
+        //do noting on selection
+    }
+}
