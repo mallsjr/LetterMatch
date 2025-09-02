@@ -10,21 +10,22 @@ import SwiftUI
 struct PracticeView: View {
     let targetLetter: String
     let onExit: () -> Void
-    
+
     @State private var correct: Bool = false
     @State private var answered: Bool = false
-    @State private var currentLetter: String = ""
     @State private var score: Int = 0
     @State private var finished: Bool = false
     @State private var skipped: Bool = false
-    
+
+    @State private var options: [String] = [] // two letters shown
+
     // All 26 letters, upper + lower
     let letters: [String] = {
         let upper = (65...90).map { String(UnicodeScalar($0)!) }
         let lower = (97...122).map { String(UnicodeScalar($0)!) }
         return upper + lower
     }()
-    
+
     var body: some View {
         ZStack {
             if finished {
@@ -33,10 +34,10 @@ struct PracticeView: View {
                     Text("🎉 You finished practicing \(targetLetter)!")
                         .font(.largeTitle)
                         .multilineTextAlignment(.center)
-                    
+
                     Text("Score: \(score)/5")
                         .font(.title2)
-                    
+
                     Button("Practice Again") {
                         restartPractice()
                     }
@@ -45,7 +46,7 @@ struct PracticeView: View {
                     .background(Color.green)
                     .foregroundColor(.white)
                     .cornerRadius(12)
-                    
+
                     Button("Back to Main Menu") {
                         onExit()
                     }
@@ -65,24 +66,26 @@ struct PracticeView: View {
                 } else {
                     Color.white.ignoresSafeArea()
                 }
-                
+
                 VStack(spacing: 40) {
                     Text("Score: \(score)/5")
                         .font(.title)
                         .fontWeight(.bold)
                         .padding(.top, 20)
-                    
+
                     Text("Tap the letter \(targetLetter) or \(targetLetter.lowercased())")
                         .font(.title2)
-                    
-                    Text(currentLetter)
-                        .font(.system(size: 200))
-                        .fontWeight(.bold)
-                        .foregroundColor(.primary)
-                        .onTapGesture {
-                            if !answered { handleTap() }
+
+                    HStack(spacing: 40) {
+                        ForEach(options, id: \.self) { letter in
+                            LetterCard(letter: letter) {
+                                if !answered {
+                                    handleTap(selected: letter)
+                                }
+                            }
                         }
-                    
+                    }
+
                     Button(action: {
                         skipLetter()
                     }) {
@@ -99,19 +102,15 @@ struct PracticeView: View {
             }
         }
         .onAppear {
-            pickNewLetter()
+            pickNewOptions()
         }
     }
-    
-    private func handleTap() {
-        // Prevent multiple taps while already answered
+
+    private func handleTap(selected: String) {
         guard !answered else { return }
-        
-        // Mark as answered immediately
         answered = true
-        
-        // Check correctness
-        if currentLetter == targetLetter || currentLetter == targetLetter.lowercased() {
+
+        if selected == targetLetter || selected == targetLetter.lowercased() {
             correct = true
             score += 1
             if score >= 5 {
@@ -121,49 +120,51 @@ struct PracticeView: View {
         } else {
             correct = false
         }
-        
-        // Wait, then reset
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             answered = false
             correct = false
-            pickNewLetter()
+            pickNewOptions()
         }
     }
-    
+
     private func skipLetter() {
         guard !answered else { return }
-        
+
         skipped = true
         answered = true
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             skipped = false
             answered = false
             correct = false
-            pickNewLetter()
+            pickNewOptions()
         }
     }
-    
-    private func pickNewLetter() {
-        // Build weighted pool
-        var pool: [String] = []
-        
-        for letter in letters {
-            if letter == targetLetter || letter == targetLetter.lowercased() {
-                // Weight target letter more heavily
-                pool.append(contentsOf: Array(repeating: letter, count: 5))
-            } else {
-                pool.append(letter)
-            }
-        }
-        
-        currentLetter = pool.randomElement() ?? "A"
+
+    private func pickNewOptions() {
+        // Always include the correct letter (randomly upper or lower)
+        let correctLetter = Bool.random() ? targetLetter : targetLetter.lowercased()
+
+        // Pick a random incorrect letter
+        var wrongLetter: String
+        repeat {
+            wrongLetter = letters.randomElement() ?? "X"
+        } while wrongLetter == correctLetter ||
+                wrongLetter == targetLetter ||
+                wrongLetter == targetLetter.lowercased()
+
+        // Randomize order
+        options = [correctLetter, wrongLetter].shuffled()
     }
-    
+
     private func restartPractice() {
         score = 0
         finished = false
-        pickNewLetter()
+        answered = false
+        correct = false
+        skipped = false
+        pickNewOptions()
     }
 }
 
