@@ -10,16 +10,16 @@ import SwiftUI
 struct PracticeView: View {
     let targetLetter: String
     let onExit: () -> Void
-
+    var customDistractors: [String] = []
+    
     @State private var correct: Bool = false
     @State private var answered: Bool = false
     @State private var score: Int = 0
     @State private var finished: Bool = false
     @State private var skipped: Bool = false
-
-    @State private var options: [String] = []  // two letters shown
-
-    // All 26 letters, upper + lower
+    @State private var options: [String] = []
+    
+    // Default letters
     let letters: [String] = {
         let upper = (65...90).map { String(UnicodeScalar($0)!) }
         let lower = (97...122).map { String(UnicodeScalar($0)!) }
@@ -118,21 +118,20 @@ struct PracticeView: View {
     }
 
     private func pickNewOptions() {
-        // Always include the correct letter (randomly upper or lower)
-        let correctLetter =
-            Bool.random() ? targetLetter : targetLetter.lowercased()
-
-        // Pick a random incorrect letter
+        let correctLetter = Bool.random() ? targetLetter : targetLetter.lowercased()
+        
+        let pool = customDistractors.isEmpty ? letters : customDistractors
+        
         var wrongLetter: String
         repeat {
-            wrongLetter = letters.randomElement() ?? "X"
-        } while wrongLetter == correctLetter || wrongLetter == targetLetter
-            || wrongLetter == targetLetter.lowercased()
-
-        // Randomize order
+            wrongLetter = pool.randomElement() ?? "X"
+        } while wrongLetter == correctLetter ||
+                wrongLetter == targetLetter ||
+                wrongLetter == targetLetter.lowercased()
+        
         options = [correctLetter, wrongLetter].shuffled()
     }
-
+    
     private func restartPractice() {
         score = 0
         finished = false

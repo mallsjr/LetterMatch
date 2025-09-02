@@ -8,11 +8,12 @@
 import SwiftUI
 
 struct LetterSelectionView: View {
-    
     let onSelect: (String) -> Void
+    let onCustomSelect: (_ target: String, _ distractors: [String]) -> Void
+    
+    @State private var showCustomSheet = false
     
     var body: some View {
-
         // All 26 uppercase letters
         let letters = (65...90).map { String(UnicodeScalar($0)!) }
         
@@ -31,15 +32,26 @@ struct LetterSelectionView: View {
                             onSelect(letter)
                         }
                     }
+                    
+                    // ✅ Custom card
+                    LetterCard(letter: "Custom") {
+                        showCustomSheet = true
+                    }
                 }
                 .padding()
+            }
+        }
+        .sheet(isPresented: $showCustomSheet) {
+            CustomLetterSheet { target, distractors in
+                onCustomSelect(target, distractors)
+                showCustomSheet = false
             }
         }
     }
 }
 
 #Preview {
-    LetterSelectionView {_ in
-        //do noting on selection
-    }
+//    LetterSelectionView {_ in
+//        //do noting on selection
+//    }
 }
