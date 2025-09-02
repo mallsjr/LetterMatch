@@ -17,7 +17,7 @@ struct PracticeView: View {
     @State private var finished: Bool = false
     @State private var skipped: Bool = false
 
-    @State private var options: [String] = [] // two letters shown
+    @State private var options: [String] = []  // two letters shown
 
     // All 26 letters, upper + lower
     let letters: [String] = {
@@ -73,8 +73,10 @@ struct PracticeView: View {
                         .fontWeight(.bold)
                         .padding(.top, 20)
 
-                    Text("Tap the letter \(targetLetter) or \(targetLetter.lowercased())")
-                        .font(.title2)
+                    Text(
+                        "Tap the letter \(targetLetter) or \(targetLetter.lowercased())"
+                    )
+                    .font(.title2)
 
                     HStack(spacing: 40) {
                         ForEach(options, id: \.self) { letter in
@@ -84,19 +86,6 @@ struct PracticeView: View {
                                 }
                             }
                         }
-                    }
-
-                    Button(action: {
-                        skipLetter()
-                    }) {
-                        Text("Skip")
-                            .font(.largeTitle)
-                            .bold()
-                            .padding(.horizontal, 100)
-                            .padding(.vertical, 20)
-                            .background(Color.blue)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
                     }
                 }
             }
@@ -128,31 +117,17 @@ struct PracticeView: View {
         }
     }
 
-    private func skipLetter() {
-        guard !answered else { return }
-
-        skipped = true
-        answered = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            skipped = false
-            answered = false
-            correct = false
-            pickNewOptions()
-        }
-    }
-
     private func pickNewOptions() {
         // Always include the correct letter (randomly upper or lower)
-        let correctLetter = Bool.random() ? targetLetter : targetLetter.lowercased()
+        let correctLetter =
+            Bool.random() ? targetLetter : targetLetter.lowercased()
 
         // Pick a random incorrect letter
         var wrongLetter: String
         repeat {
             wrongLetter = letters.randomElement() ?? "X"
-        } while wrongLetter == correctLetter ||
-                wrongLetter == targetLetter ||
-                wrongLetter == targetLetter.lowercased()
+        } while wrongLetter == correctLetter || wrongLetter == targetLetter
+            || wrongLetter == targetLetter.lowercased()
 
         // Randomize order
         options = [correctLetter, wrongLetter].shuffled()
