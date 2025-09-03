@@ -73,10 +73,15 @@ struct PracticeView: View {
                         .fontWeight(.bold)
                         .padding(.top, 20)
 
-                    Text(
-                        "Tap the letter \(targetLetter) or \(targetLetter.lowercased())"
-                    )
-                    .font(.title2)
+                    if customDistractors.isEmpty {
+                        // Normal mode: show both upper + lower
+                        Text("Tap the letter \(targetLetter) or \(targetLetter.lowercased())")
+                            .font(.title2)
+                    } else {
+                        // Custom mode: show only the chosen letter
+                        Text("Tap the letter \(targetLetter)")
+                            .font(.title2)
+                    }
 
                     HStack(spacing: 40) {
                         ForEach(options, id: \.self) { letter in

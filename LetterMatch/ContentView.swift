@@ -20,11 +20,12 @@ struct ContentView: View {
         } else if let custom = customTarget {
             PracticeView(
                 targetLetter: custom,
+                onExit: {
+                    customTarget = nil
+                    customDistractors = []
+                },
                 customDistractors: customDistractors
-            ) {
-                customTarget = nil
-                customDistractors = []
-            }
+            )
         } else {
             LetterSelectionView { letter in
                 selectedLetter = letter
