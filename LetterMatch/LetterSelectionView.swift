@@ -34,9 +34,9 @@ struct LetterSelectionView: View {
                     }
                     
                     // ✅ Custom card
-                    LetterCard(letter: "Custom") {
+                    LetterCard(letter: "Custom", onTap: {
                         showCustomSheet = true
-                    }
+                    }, fontSize: 32) // smaller font
                 }
                 .padding()
             }

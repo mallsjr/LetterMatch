@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct LetterCard: View {
-    
     let letter: String
     let onTap: () -> Void
+    var fontSize: CGFloat = 96   // default for letters
     
     var body: some View {
         Button(action: onTap) {
             Text(letter)
-                .font(.system(size: 96, weight: .bold))
+                .font(.system(size: fontSize, weight: .bold))
                 .foregroundColor(.primary)
                 .frame(width: 150, height: 250) // Card size
                 .background(Color.white)
@@ -25,6 +25,8 @@ struct LetterCard: View {
                 )
                 .cornerRadius(10)
                 .shadow(radius: 2)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.5) // shrink text if needed
         }
     }
 }
